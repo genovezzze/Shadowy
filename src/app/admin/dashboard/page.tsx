@@ -427,7 +427,7 @@ export default async function AdminDashboard({
   // Blocks inside a section sit in one column with an even gap; components that
   // carry their own outer margin elsewhere get it reset here.
   const stack = "flex flex-col gap-3 [&>*]:!mb-0 [&>*]:!mt-0";
-  const tileGrid = "grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5";
+  const tileGrid = "grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4";
 
   // ── Kopsavilkums ──
   const summaryContent = (
@@ -457,14 +457,6 @@ export default async function AdminDashboard({
           icon={<FileText />}
           breakdown={entriesBreakdown}
           delta={<DeltaBadge current={curWindowEntries} previous={prevWindowEntries} label={deltaLabel} />}
-        />
-        <StatTile
-          quiet
-          tint="neutral"
-          icon={<Clock />}
-          title="Gaida izskatīšanu"
-          value={pending}
-          description="Vēl nav izskatīti"
         />
         <StatTile
           quiet
@@ -758,7 +750,7 @@ export default async function AdminDashboard({
       key: "summary",
       label: "Kopsavilkums",
       count: 6,
-      keywords: "Vadītāji Darbinieki Visi ieraksti Gaida izskatīšanu Aktivitāte šonedēļ Neredzamo izmaksu aprēķins",
+      keywords: "Vadītāji Darbinieki Visi ieraksti Aktivitāte šonedēļ Neredzamo izmaksu aprēķins",
       content: summaryContent,
     },
     {

@@ -48,6 +48,7 @@ type NavMotion =
   | "briefcase"
   | "inbox"
   | "history"
+  | "absence"
   | "ai"
   | "plus"
   | "badge";
@@ -115,14 +116,16 @@ const MANAGER_NAV: NavItem[] = [
 
 const EMPLOYEE_NAV: NavItem[] = [
   { href: "/employee/dashboard", label: "Pārskats", icon: LayoutDashboard, motion: "dashboard" },
+  // Work entries: write one (by hand or with AI), then look back over them.
+  { href: "/employee/new-entry", label: "Jauns ieraksts", icon: PlusCircle, motion: "plus" },
   {
     href: "/employee/smart-log",
     label: "Shadowy AI ieraksts",
     icon: ShadowyNavIcon,
     motion: "ai",
   },
-  { href: "/employee/new-entry", label: "Jauns ieraksts", icon: PlusCircle, motion: "plus" },
   { href: "/employee/history", label: "Vēsture", icon: History, motion: "history" },
+  { href: "/employee/clients", label: "Mani klienti", icon: Building2, motion: "building" },
   { href: "/employee/profile", label: "Mans profils", icon: UserCircle, motion: "profile" },
   { href: "/employee/privatums", label: "Mani dati", icon: ShieldCheck, motion: "badge" },
 ];
@@ -252,21 +255,23 @@ function NavLink({
 // on for; everyone else sees it muted as "being built".
 const TEAM_TASKS_NAV: NavItem = { href: "/manager/uzdevumi", label: "Komandas vadība", icon: ListChecks, motion: "document" };
 const MY_TASKS_NAV: NavItem = { href: "/employee/uzdevumi", label: "Mani uzdevumi", icon: ListChecks, motion: "document" };
-const TEAM_ABSENCE_NAV: NavItem = { href: "/manager/prombutne", label: "Prombūtne", icon: CalendarOff, motion: "history" };
-const MY_ABSENCE_NAV: NavItem = { href: "/employee/prombutne", label: "Prombūtne", icon: CalendarOff, motion: "history" };
+const TEAM_ABSENCE_NAV: NavItem = { href: "/manager/prombutne", label: "Prombūtne", icon: CalendarOff, motion: "absence" };
+const MY_ABSENCE_NAV: NavItem = { href: "/employee/prombutne", label: "Prombūtne", icon: CalendarOff, motion: "absence" };
 
 const SOON_HINT = "Šī sadaļa tiek izstrādāta un drīzumā būs pieejama";
 
-/** Insert the module's entry right after "Pārskats". */
+/** Insert the module's entries (tasks, absence) into the menu. */
 function withTeamTasks(items: NavItem[], role: Role, enabled: boolean): NavItem[] {
   const base = role === "EMPLOYEE" ? [MY_TASKS_NAV, MY_ABSENCE_NAV] : [TEAM_TASKS_NAV, TEAM_ABSENCE_NAV];
   const entries = enabled ? base : base.map((item) => ({ ...item, soon: true }));
-  return [items[0], ...entries, ...items.slice(1)];
+  // Employees: after their own entries and clients, before profile and data.
+  // Managers: right after "Pārskats".
+  const at = role === "EMPLOYEE" ? items.findIndex((i) => i.href === "/employee/clients") + 1 : 1;
+  return [...items.slice(0, at || 1), ...entries, ...items.slice(at || 1)];
 }
 
 // Pages that are not in the menu but still deserve a name in the top bar.
 const EXTRA_TITLES: { href: string; label: string }[] = [
-  { href: "/employee/clients", label: "Klients" },
   { href: "/employee/bonuses", label: "Atzinība" },
   { href: "/employee/my-role", label: "Mana loma" },
   { href: "/manager/employee", label: "Darbinieks" },

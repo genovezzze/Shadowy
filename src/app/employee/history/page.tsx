@@ -12,8 +12,8 @@ import { EditEntryButton } from "@/components/entries/edit-entry-button";
 import { DeleteEntryButton } from "@/components/entries/delete-entry-button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Button } from "@/components/ui/button";
-import { resolveWorkType } from "@/lib/work-type";
 import { SMART_LOG_CATEGORIES } from "@/lib/smart-log";
+import { normalizeClientName } from "@/lib/client-name";
 import { Download, Copy } from "lucide-react";
 import {
   buildEntryWhere,
@@ -52,18 +52,6 @@ export default async function EmployeeHistoryPage({
     }),
   ]);
 
-  const clientOptionMap = new Map<string, string>();
-  for (const e of clientSource) {
-    if (e.clientId) {
-      clientOptionMap.set(`id:${e.clientId}`, e.client?.name ?? e.clientName ?? e.clientId);
-    } else if (e.clientName) {
-      clientOptionMap.set(`name:${e.clientName}`, e.clientName);
-    }
-  }
-  const clientOptions = Array.from(clientOptionMap.entries())
-    .map(([value, label]) => ({ value, label }))
-    .sort((a, b) => a.label.localeCompare(b.label));
-
   const editableClients = await prisma.client.findMany({
     where: {
       organizationId: session.organizationId,
@@ -75,6 +63,29 @@ export default async function EmployeeHistoryPage({
     orderBy: { name: "asc" },
     select: { id: true, name: true },
   });
+
+  // Client filter: the employee's own clients, plus any client found in their
+  // entries (e.g. one typed in by name), so the filter is there from day one.
+  const clientOptionMap = new Map<string, string>();
+  for (const c of editableClients) clientOptionMap.set(`id:${c.id}`, c.name);
+  for (const e of clientSource) {
+    if (e.clientId) {
+      if (!clientOptionMap.has(`id:${e.clientId}`)) {
+        clientOptionMap.set(`id:${e.clientId}`, e.client?.name ?? e.clientName ?? e.clientId);
+      }
+    } else if (e.clientName) {
+      clientOptionMap.set(`name:${e.clientName}`, e.clientName);
+    }
+  }
+  const clientOptions = Array.from(clientOptionMap.entries())
+    .map(([value, label]) => ({ value, label }))
+    .sort((a, b) => a.label.localeCompare(b.label, "lv"));
+
+  // An entry with a client typed in by name still links to the client's page
+  // when the name matches one of the employee's clients.
+  const clientIdByName = new Map(editableClients.map((c) => [normalizeClientName(c.name), c.id]));
+  const clientIdFor = (e: { clientId: string | null; clientName: string | null }) =>
+    e.clientId ?? (e.clientName ? clientIdByName.get(normalizeClientName(e.clientName)) : undefined);
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const page = Math.min(parsePage(searchParams.page), totalPages);
@@ -145,13 +156,15 @@ export default async function EmployeeHistoryPage({
                 category={e.category}
                 description={e.description}
                 clientName={e.clientName ?? e.client?.name ?? undefined}
-                clientHref={e.clientId ? `/employee/clients/${e.clientId}` : undefined}
+                clientHref={(() => {
+                  const id = clientIdFor(e);
+                  return id ? `/employee/clients/${id}` : undefined;
+                })()}
                 workDate={e.workDate}
                 createdAt={e.createdAt}
                 durationMinutes={totalMinutes}
                 status={e.status}
                 managerComment={e.managerComment}
-                workType={resolveWorkType(e.isOutsideRole, e.category, e.title, duties)}
                 helpedColleague={e.helpedColleague}
                 helpedName={e.helpedUser?.name}
                 footer={

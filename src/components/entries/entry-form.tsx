@@ -304,7 +304,7 @@ export function EntryForm({
               ) : null}
             </div>
             <button type="submit" disabled={pending} className={cn(APPLE_PRIMARY_BUTTON, "h-10 px-6 text-[15px] [@media(min-height:1000px)]:h-12 [@media(min-height:1000px)]:px-7 [@media(min-height:1000px)]:text-[16px]")}>
-              {pending ? "Iesniedz..." : "Iesniegt vadītājam"}
+              {pending ? "Saglabā..." : "Saglabāt ierakstu"}
             </button>
           </div>
         </form>

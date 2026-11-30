@@ -11,6 +11,14 @@ import { formatDurationLV } from "@/lib/utils";
 import { ClientMonthChart } from "@/components/clients/client-month-chart";
 import { ArrowLeft, Clock, FileText } from "lucide-react";
 import { categoryLabel, normalizeCategoryKey } from "@/lib/work-insights";
+import { PeriodTabs } from "@/components/dashboard/period-tabs";
+import { TopBarSlot } from "@/components/layout/top-bar-slot";
+import { resolveDateRange } from "@/lib/date-range";
+
+/** "1 ieraksts", "2 ieraksti", "11 ierakstu" style plural for the entry count. */
+function entriesWord(n: number): string {
+  return n % 10 === 1 && n % 100 !== 11 ? "ieraksts" : "ieraksti";
+}
 
 function getYearMonth(d: Date) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
@@ -33,8 +41,17 @@ function formatMonth(yearMonth: string) {
   );
 }
 
-export default async function EmployeeClientDetailPage({ params }: { params: { id: string } }) {
+export default async function EmployeeClientDetailPage({
+  params,
+  searchParams,
+}: {
+  params: { id: string };
+  searchParams?: { period?: string; from?: string; to?: string };
+}) {
   const session = await requireUser(["EMPLOYEE"]);
+  // The selected period drives the total, the categories and the entry list;
+  // the 6-month chart and the month table stay month by month.
+  const range = resolveDateRange(searchParams, { defaultKey: "all" });
 
   const employee = await prisma.user.findFirst({
     where: { id: session.userId, organizationId: session.organizationId },
@@ -77,7 +94,10 @@ export default async function EmployeeClientDetailPage({ params }: { params: { i
   const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
   const thisYearMonth = getYearMonth(now);
 
-  const totalMinutes = entries.reduce((s, e) => s + entryMin(e), 0);
+  const periodEntries = entries.filter(
+    (e) => (!range.start || e.workDate >= range.start) && (!range.end || e.workDate < range.end)
+  );
+  const totalMinutes = periodEntries.reduce((s, e) => s + entryMin(e), 0);
   const thisMonthMinutes = entries
     .filter((e) => e.workDate >= monthStart)
     .reduce((s, e) => s + entryMin(e), 0);
@@ -95,7 +115,7 @@ export default async function EmployeeClientDetailPage({ params }: { params: { i
   }));
 
   const catMap = new Map<string, number>();
-  for (const e of entries) {
+  for (const e of periodEntries) {
     const key = normalizeCategoryKey(e.category);
     catMap.set(key, (catMap.get(key) ?? 0) + entryMin(e));
   }
@@ -117,22 +137,29 @@ export default async function EmployeeClientDetailPage({ params }: { params: { i
         }
         actions={
           <Button asChild variant="outline" size="sm">
-            <Link href="/employee/history">
+            <Link href="/employee/clients">
               <ArrowLeft className="h-4 w-4" /> Atpakaļ
             </Link>
           </Button>
         }
       />
 
+      <TopBarSlot>
+        <PeriodTabs current={range.key} apple />
+      </TopBarSlot>
+
       {/* KPIs */}
       <div className="grid grid-cols-2 gap-3 mb-8">
         <Card className="p-4">
           <div className="flex items-center gap-1.5 text-muted-foreground mb-1">
             <Clock className="h-4 w-4" />
-            <span className="text-xs">Kopā ierakstīts</span>
+            <span className="text-xs">{range.key === "all" ? "Kopā ierakstīts" : "Periodā"}</span>
           </div>
           <div className="font-display text-[26px] font-medium tabular-nums">{formatDurationLV(totalMinutes)}</div>
-          <div className="text-xs text-muted-foreground mt-0.5">{entries.length} ieraksti</div>
+          <div className="text-xs text-muted-foreground mt-0.5">
+            {periodEntries.length} {entriesWord(periodEntries.length)}
+            {range.key !== "all" && ` · ${range.label}`}
+          </div>
         </Card>
         <Card className="p-4">
           <div className="flex items-center gap-1.5 text-muted-foreground mb-1">
@@ -185,10 +212,11 @@ export default async function EmployeeClientDetailPage({ params }: { params: { i
                 <ClientMonthChart data={chartData} />
               </CardContent>
             </Card>
-            {catRows.length > 0 && (
+            {(
               <Card>
                 <CardContent className="p-5">
                   <h2 className="text-sm font-semibold mb-4">Pēc kategorijas</h2>
+                  {catRows.length === 0 && <p className="text-xs text-muted-foreground">Periodā nav ierakstu.</p>}
                   <div className="max-h-[240px] space-y-3 overflow-y-auto pr-1">
                     {catRows.map(([cat, minutes]) => (
                       <div key={cat}>
@@ -249,10 +277,13 @@ export default async function EmployeeClientDetailPage({ params }: { params: { i
           {/* Entries */}
           <section>
             <h2 className="text-base font-semibold mb-3">
-              Ieraksti <span className="text-sm font-normal text-muted-foreground">({entries.length})</span>
+              Ieraksti <span className="text-sm font-normal text-muted-foreground">({periodEntries.length})</span>
             </h2>
             <div className="grid gap-3">
-              {entries.slice(0, 50).map((e) => (
+              {periodEntries.length === 0 && (
+                <p className="text-sm text-muted-foreground">Izvēlētajā periodā šim klientam nav ierakstu.</p>
+              )}
+              {periodEntries.slice(0, 50).map((e) => (
                 <EntryCard
                   key={e.id}
                   title={e.title}
@@ -267,9 +298,9 @@ export default async function EmployeeClientDetailPage({ params }: { params: { i
                   helpedName={e.helpedUser?.name}
                 />
               ))}
-              {entries.length > 50 && (
+              {periodEntries.length > 50 && (
                 <p className="text-center text-xs text-muted-foreground pt-2">
-                  Rāda 50 no {entries.length} ierakstiem.
+                  Rāda 50 no {periodEntries.length} ierakstiem.
                 </p>
               )}
             </div>

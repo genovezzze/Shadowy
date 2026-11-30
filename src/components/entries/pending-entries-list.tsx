@@ -24,7 +24,6 @@ export interface PendingEntry {
   durationMinutes: number;
   status: string;
   employeeName: string;
-  workType: "in_role" | "extra" | "no_role";
   helpedColleague?: boolean;
   helpedName?: string | null;
 }
@@ -209,7 +208,6 @@ function GroupCard({ group }: { group: EmployeeGroup }) {
                   createdAt={e.createdAt ? new Date(e.createdAt) : undefined}
                   durationMinutes={e.durationMinutes}
                   status={e.status as "PENDING"}
-                  workType={e.workType}
                   helpedColleague={e.helpedColleague}
                   helpedName={e.helpedName}
                   footer={

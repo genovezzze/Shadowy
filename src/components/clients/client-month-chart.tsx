@@ -25,8 +25,11 @@ function formatTooltip(value: unknown): [string, string] {
 
 function yTickFormatter(value: number) {
   if (value === 0) return "0";
-  const h = Math.floor(value / 60);
-  return h > 0 ? `${h}h` : `${value}m`;
+  if (value >= 60) {
+    const h = Math.round((value / 60) * 10) / 10;
+    return `${h}h`;
+  }
+  return `${Math.round(value)} min`;
 }
 
 export function ClientMonthChart({ data }: { data: ChartItem[] }) {
@@ -34,7 +37,7 @@ export function ClientMonthChart({ data }: { data: ChartItem[] }) {
 
   return (
     <ResponsiveContainer width="100%" height={180}>
-      <BarChart data={data} barSize={28} margin={{ top: 4, right: 8, left: -8, bottom: 0 }}>
+      <BarChart data={data} barSize={28} margin={{ top: 4, right: 8, left: 0, bottom: 0 }}>
         <XAxis
           dataKey="label"
           tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground))" }}
@@ -46,7 +49,8 @@ export function ClientMonthChart({ data }: { data: ChartItem[] }) {
           tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground))" }}
           axisLine={false}
           tickLine={false}
-          width={32}
+          width={52}
+          allowDecimals={false}
         />
         <Tooltip
           formatter={formatTooltip}

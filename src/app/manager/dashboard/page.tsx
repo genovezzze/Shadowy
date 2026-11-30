@@ -23,7 +23,7 @@ import { EntryLeaderboard } from "@/components/dashboard/entry-leaderboard";
 import { ActivityChart } from "@/components/dashboard/activity-chart";
 import { EmployeeClientMatrix } from "@/components/dashboard/employee-client-matrix";
 import { DeltaBadge } from "@/components/dashboard/delta-badge";
-import { Activity, AlertTriangle, BarChart3, CalendarDays, Clock, FileText, Gauge, Timer, TrendingUp, Users } from "lucide-react";
+import { Activity, AlertTriangle, BarChart3, CalendarDays, Clock, FileText, Gauge, TrendingUp, Users } from "lucide-react";
 import { APPLE_CARD_LABEL, APPLE_FILL, APPLE_SEPARATOR, METRIC_SURFACE, METRIC_TINTS, TILE_BADGE, TINT_FILL, TINT_TILE } from "@/components/dashboard/apple";
 import { StatTile } from "@/components/dashboard/stat-tile";
 import { OverviewSections, type OverviewSection } from "@/components/dashboard/overview-sections";
@@ -184,15 +184,6 @@ function findInterruptionPattern(entries: ApprovedEntry[]): string | null {
     if (count >= 3) return cat;
   }
   return null;
-}
-
-function computeAvgApprovalDays(entries: ApprovedEntry[]): number | null {
-  if (entries.length === 0) return null;
-  const totalMs = entries.reduce(
-    (s, e) => s + (e.updatedAt.getTime() - e.createdAt.getTime()),
-    0
-  );
-  return Math.round((totalMs / entries.length / 86400000) * 10) / 10;
 }
 
 const LV_MONTH_LABELS = ["Jan", "Feb", "Mar", "Apr", "Mai", "Jūn", "Jūl", "Aug", "Sep", "Okt", "Nov", "Dec"];
@@ -458,7 +449,6 @@ export default async function ManagerDashboard({
   const weeklyTrendData = buildWeeklyTrendData(approved, range);
   const employeeBreakdown = buildEmployeeBreakdown(approved);
   const patternCategory = findInterruptionPattern(approved);
-  const avgApprovalDays = computeAvgApprovalDays(approved);
   const maxEmpExtraH = employeeBreakdown[0]?.extraH ?? 1;
 
   // --- Client x Employee matrix ---
@@ -567,7 +557,7 @@ export default async function ManagerDashboard({
   // ── Kopsavilkums ──
   const summaryContent = (
     <div className={stack}>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <StatTile tint="neutral" icon={<Users />} title="Darbinieki" value={teamCount} description="Komandā" />
         <StatTile
           tint="neutral"
@@ -577,13 +567,6 @@ export default async function ManagerDashboard({
           description={<DeltaBadge current={curWindowHours} previous={prevWindowHours} label={deltaLabel} />}
         />
         <StatTile tint="neutral" icon={<TrendingUp />} title="Papildu darbs" value={`${extraHours}h`} description="Nereģistrēts budžetā" />
-        <StatTile
-          tint="neutral"
-          icon={<Timer />}
-          title="Izskatīšana"
-          value={avgApprovalDays !== null ? `${avgApprovalDays}d` : "-"}
-          description="Vidējais laiks līdz lēmumam"
-        />
         <EntriesBreakdownCard
           tint="neutral"
           label="Visi ieraksti"

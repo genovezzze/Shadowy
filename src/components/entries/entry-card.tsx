@@ -4,9 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { METRIC_SURFACE } from "@/components/dashboard/apple";
 import { StatusBadge } from "./status-badge";
-import { WorkTypeBadge } from "./work-type-badge";
 import { formatDateLV, formatDurationLV } from "@/lib/utils";
-import type { WorkType } from "@/lib/work-type";
 import { categoryLabel } from "@/lib/work-insights";
 
 type EntryStatus = "PENDING" | "APPROVED" | "REJECTED" | "RETURNED";
@@ -27,7 +25,6 @@ interface EntryCardProps {
   status: EntryStatus;
   employeeName?: string;
   managerComment?: string | null;
-  workType?: WorkType;
   /** Set when the entry was done to cover for someone. */
   helpedColleague?: boolean | null;
   /** Who it was done for. Optional even when helpedColleague is set - naming
@@ -48,7 +45,6 @@ export function EntryCard({
   status,
   employeeName,
   managerComment,
-  workType,
   helpedColleague,
   helpedName,
   footer,
@@ -67,7 +63,7 @@ export function EntryCard({
               <span>·</span>
               {clientName ? (
                 clientHref ? (
-                  <Link href={clientHref} className="hover:underline hover:text-foreground transition-colors">
+                  <Link href={clientHref} title="Atvērt klienta lapu" className="font-medium text-[#007AFF] transition-colors hover:underline hover:underline-offset-2 dark:text-[#4DA3FF]">
                     {clientName}
                   </Link>
                 ) : (
@@ -106,8 +102,9 @@ export function EntryCard({
             </div>
           </div>
           <div className="flex flex-col items-end gap-1.5 shrink-0">
-            <StatusBadge status={status} />
-            {workType && <WorkTypeBadge workType={workType} />}
+            {/* Entries are approved on save, so only an exception (an old
+                returned or rejected entry) needs a status badge. */}
+            {status !== "APPROVED" && <StatusBadge status={status} />}
           </div>
         </div>
         <p className="mt-3 text-sm text-foreground/90 whitespace-pre-wrap">

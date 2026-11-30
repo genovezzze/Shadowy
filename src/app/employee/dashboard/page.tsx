@@ -7,7 +7,7 @@ import { HoursTrendChart } from "@/components/dashboard/hours-trend-chart";
 import { FocusHeatmap } from "@/components/dashboard/focus-heatmap";
 import { EntryCard } from "@/components/entries/entry-card";
 import { EmptyState } from "@/components/ui/empty-state";
-import { BadgeCheck, Building2, CalendarDays, CheckCircle2, Clock, Copy, Flame, RotateCcw, Shuffle, Sparkles, Timer, TrendingUp, Zap } from "lucide-react";
+import { Building2, CalendarDays, CheckCircle2, Copy, Flame, Shuffle, Sparkles, Timer, TrendingUp, Zap } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { APPLE_CARD_LABEL, APPLE_FILL, APPLE_PILL, APPLE_PRIMARY_BUTTON, APPLE_SEPARATOR, METRIC_SURFACE, METRIC_TINTS, TINT_FILL, TINT_TILE , QUIET_LABEL} from "@/components/dashboard/apple";
 import { StatTile } from "@/components/dashboard/stat-tile";
@@ -17,11 +17,13 @@ import { EmployeeEntryActions } from "@/components/entries/employee-entry-action
 import { AddTimeButton } from "@/components/entries/add-time-button";
 import { EditEntryButton } from "@/components/entries/edit-entry-button";
 import { DeleteEntryButton } from "@/components/entries/delete-entry-button";
-import { resolveWorkType } from "@/lib/work-type";
 import { normalizeClientName } from "@/lib/client-name";
 import { DailyDigestCard } from "@/components/dashboard/daily-digest-card";
 import { CategoryMatrix, type MatrixAxis } from "@/components/dashboard/category-matrix";
 import { categoryLabel, normalizeCategoryKey } from "@/lib/work-insights";
+import { PeriodTabs } from "@/components/dashboard/period-tabs";
+import { TopBarSlot } from "@/components/layout/top-bar-slot";
+import { comparisonWindows, resolveDateRange } from "@/lib/date-range";
 
 const LV_MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mai", "Jūn", "Jūl", "Aug", "Sep", "Okt", "Nov", "Dec"];
 const LV_DAYS = ["P", "O", "T", "C", "Pk", "S", "Sv"];
@@ -44,12 +46,12 @@ function buildMonthlyData(entries: { workDate: Date }[]) {
 
 const CATEGORY_COLORS = ["#10b981", "#6366f1", "#f59e0b", "#ef4444", "#8b5cf6", "#ec4899"];
 
-function trendHint(current: number, prev: number): string | undefined {
+function trendHint(current: number, prev: number, label: string): string | undefined {
   if (prev === 0 && current === 0) return undefined;
   if (prev === 0) return "Pirmais periods";
   const pct = Math.round(((current - prev) / prev) * 100);
-  if (pct === 0) return "Vienādi ar iepriekšējo mēnesi";
-  return `${pct > 0 ? "↑" : "↓"} ${Math.abs(pct)}% vs iepriekšējo mēnesi`;
+  if (pct === 0) return `Vienādi, ${label}`;
+  return `${pct > 0 ? "↑" : "↓"} ${Math.abs(pct)}% ${label}`;
 }
 
 function isoWeekKey(dateStr: string): string {
@@ -67,22 +69,27 @@ function weekStartMs(dateStr: string): number {
   return d.getTime() - dow * 86400000;
 }
 
-export default async function EmployeeDashboard() {
+export default async function EmployeeDashboard({
+  searchParams,
+}: {
+  searchParams?: { period?: string; from?: string; to?: string };
+}) {
   const session = await requireUser(["EMPLOYEE"]);
+  // The period the overview's figures, clients and categories look at. The
+  // charts that are about time itself (last 6 months, week streak, focus
+  // heatmap) keep their own windows.
+  const range = resolveDateRange(searchParams, { defaultKey: "all" });
   const categories = await categoriesForUser(session.userId);
 
   const now = new Date();
   const todayStr = now.toISOString().slice(0, 10);
   const thirtyDaysAgo = new Date(now.getTime() - 30 * 86400000);
-  const sixtyDaysAgo = new Date(now.getTime() - 60 * 86400000);
 
   const baseWhere = { employeeId: session.userId, deletedAt: null };
 
-  const [pendingCount, approvedCount, returnedCount, rejectedCount, recent, allEntries, userWithRole] = await Promise.all([
-    prisma.invisibleWorkEntry.count({ where: { ...baseWhere, status: "PENDING" } }),
-    prisma.invisibleWorkEntry.count({ where: { ...baseWhere, status: "APPROVED" } }),
-    prisma.invisibleWorkEntry.count({ where: { ...baseWhere, status: "RETURNED" } }),
-    prisma.invisibleWorkEntry.count({ where: { ...baseWhere, status: "REJECTED" } }),
+  // Entries are approved the moment they are saved, so there is no review
+  // queue to show; counts per period come from allEntries below.
+  const [recent, allEntries, userWithRole] = await Promise.all([
     prisma.invisibleWorkEntry.findMany({
       where: baseWhere,
       orderBy: { updatedAt: "desc" },
@@ -129,27 +136,35 @@ export default async function EmployeeDashboard() {
 
   const approvedEntries = allEntries.filter((e: EntrySlice) => e.status === "APPROVED");
 
-  const approvedMinutes = approvedEntries.reduce((s: number, e: EntrySlice) => s + e.durationMinutes, 0);
+  // Entries whose work date falls inside the selected period.
+  const inPeriod = (d: Date) => (!range.start || d >= range.start) && (!range.end || d < range.end);
+  const periodEntries = allEntries.filter((e: EntrySlice) => inPeriod(e.workDate));
+  const periodApproved = periodEntries.filter((e: EntrySlice) => e.status === "APPROVED");
+  const approvedInPeriod = periodApproved.length;
+
+  const approvedMinutes = periodApproved.reduce((s: number, e: EntrySlice) => s + e.durationMinutes, 0);
   const approvedHours = Math.round((approvedMinutes / 60) * 10) / 10;
 
   // Period stats are based on workDate (when the work happened), not createdAt
   // (when it was entered), so the hours line up with what the employee did.
+  // Trend against the equally long window right before the period (all time
+  // compares the last 30 days with the 30 before them).
+  const cmp = comparisonWindows(range, now);
+  const inWindow = (d: Date, w: { start: Date; end: Date }) => d >= w.start && d < w.end;
   const currentMonthMinutes = approvedEntries
-    .filter((e: EntrySlice) => e.workDate >= thirtyDaysAgo)
+    .filter((e: EntrySlice) => inWindow(e.workDate, cmp.current))
     .reduce((s: number, e: EntrySlice) => s + e.durationMinutes, 0);
   const prevMonthMinutes = approvedEntries
-    .filter((e: EntrySlice) => e.workDate >= sixtyDaysAgo && e.workDate < thirtyDaysAgo)
+    .filter((e: EntrySlice) => inWindow(e.workDate, cmp.previous))
     .reduce((s: number, e: EntrySlice) => s + e.durationMinutes, 0);
-  const hoursHint = trendHint(currentMonthMinutes, prevMonthMinutes);
+  const hoursHint = trendHint(currentMonthMinutes, prevMonthMinutes, cmp.label);
 
-  const currentEntries = allEntries.filter((e: EntrySlice) => e.workDate >= thirtyDaysAgo).length;
-  const prevEntries = allEntries.filter(
-    (e: EntrySlice) => e.workDate >= sixtyDaysAgo && e.workDate < thirtyDaysAgo
-  ).length;
-  const entriesHint = trendHint(currentEntries, prevEntries);
+  const currentEntries = approvedEntries.filter((e: EntrySlice) => inWindow(e.workDate, cmp.current)).length;
+  const prevEntries = approvedEntries.filter((e: EntrySlice) => inWindow(e.workDate, cmp.previous)).length;
+  const entriesHint = trendHint(currentEntries, prevEntries, cmp.label);
 
   const categoryMap = new Map<string, number>();
-  for (const e of approvedEntries) {
+  for (const e of periodApproved) {
     const key = normalizeCategoryKey(e.category);
     categoryMap.set(key, (categoryMap.get(key) ?? 0) + 1);
   }
@@ -208,17 +223,6 @@ export default async function EmployeeDashboard() {
     return { date: key, categories: dayCategories.get(key)?.size ?? 0, isFuture: key > todayStr };
   });
 
-  // ── Role alignment ────────────────────────────────────────────────────────
-  const duties = userWithRole?.workRole?.duties.map((d: { text: string }) => d.text) ?? [];
-  const roleCount = { in_role: 0, extra: 0, no_role: 0 };
-  for (const e of approvedEntries) {
-    const wt = resolveWorkType(e.isOutsideRole, e.category, e.title, duties);
-    roleCount[wt]++;
-  }
-  const totalRole = approvedEntries.length || 1;
-  const inRolePct = Math.round((roleCount.in_role / totalRole) * 100);
-  const extraPct = Math.round((roleCount.extra / totalRole) * 100);
-
   // ── Deep work this month ──────────────────────────────────────────────────
   const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
   const deepWork = approvedEntries.filter(
@@ -253,7 +257,7 @@ export default async function EmployeeDashboard() {
 
   // ── Day-of-week pattern ───────────────────────────────────────────────────
   const dowMinutes = Array(7).fill(0) as number[];
-  for (const e of approvedEntries) {
+  for (const e of periodApproved) {
     const dow = (e.workDate.getUTCDay() + 6) % 7; // Mon=0 … Sun=6
     dowMinutes[dow] += e.durationMinutes;
   }
@@ -263,7 +267,7 @@ export default async function EmployeeDashboard() {
   // ── Client distribution ───────────────────────────────────────────────────
   const clientMinById = new Map<string, { name: string; minutes: number }>();
   const clientMinByName = new Map<string, { name: string; minutes: number }>();
-  for (const e of approvedEntries) {
+  for (const e of periodApproved) {
     if (e.clientId) {
       const existing = clientMinById.get(e.clientId);
       const name = existing?.name ?? (e.client?.name ?? e.clientName ?? e.clientId);
@@ -282,7 +286,7 @@ export default async function EmployeeDashboard() {
 
   // ── Personal matrices: category × client, category × month ──────────────
   const categoryMinutesMap = new Map<string, number>();
-  for (const e of approvedEntries) {
+  for (const e of periodApproved) {
     const key = normalizeCategoryKey(e.category);
     categoryMinutesMap.set(key, (categoryMinutesMap.get(key) ?? 0) + e.durationMinutes);
   }
@@ -291,7 +295,7 @@ export default async function EmployeeDashboard() {
     .map(([key]) => ({ key, label: categoryLabel(key) }));
 
   const clientKeyed = new Map<string, { label: string; minutes: number }>();
-  for (const e of approvedEntries) {
+  for (const e of periodApproved) {
     let key: string | null = null;
     let label = "";
     if (e.clientId) {
@@ -311,7 +315,7 @@ export default async function EmployeeDashboard() {
     .map(([key, v]) => ({ key, label: v.label }));
 
   const catClientMinutes: Record<string, Record<string, number>> = {};
-  for (const e of approvedEntries) {
+  for (const e of periodApproved) {
     let key: string | null = null;
     if (e.clientId) key = `id:${e.clientId}`;
     else if (e.clientName) key = `name:${normalizeClientName(e.clientName)}`;
@@ -358,11 +362,9 @@ export default async function EmployeeDashboard() {
   const summaryContent = (
     <div className={stack}>
       <DailyDigestCard {...todayDigest} />
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <StatTile quiet tint="neutral" icon={<Clock />} title="Gaida izskatīšanu" value={pendingCount} />
-        <StatTile quiet tint="neutral" icon={<CheckCircle2 />} title="Apstiprināti" value={approvedCount} description={entriesHint} />
-        <StatTile quiet tint="neutral" icon={<Timer />} title="Apstiprinātās stundas" value={`${approvedHours}h`} description={hoursHint} />
-        <StatTile quiet tint="neutral" icon={<RotateCcw />} title="Atpakaļ / Noraidīti" value={`${returnedCount} / ${rejectedCount}`} />
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <StatTile quiet tint="neutral" icon={<CheckCircle2 />} title="Ieraksti" value={approvedInPeriod} description={entriesHint} />
+        <StatTile quiet tint="neutral" icon={<Timer />} title="Stundas" value={`${approvedHours}h`} description={hoursHint} />
         <StatTile quiet tint="neutral" icon={<Sparkles />} title="Neredzamais ieguldījums" value={invisibilityScore} description={scoreLabel}>
           <div className={cn("mt-3 h-1.5 overflow-hidden rounded-full", APPLE_FILL)}>
             <div className={cn("h-full rounded-full", TINT_FILL.blue)} style={{ width: `${invisibilityScore}%` }} />
@@ -412,14 +414,14 @@ export default async function EmployeeDashboard() {
     <div className={stack}>
       <div className="grid gap-3 lg:grid-cols-2">
         <ActivityChart tint="green" iconTint="neutral" quietLabel title="Mana aktivitāte (pēdējie 6 mēneši)" data={monthlyData} />
-        <WorkTypeChart title="Apstiprinātie ieraksti pēc kategorijas" data={categoryData} />
+        <WorkTypeChart title="Ieraksti pēc kategorijas" data={categoryData} />
       </div>
       {approvedHours > 0 && (
         <HoursTrendChart
           tint="blue"
           iconTint="neutral"
           quietLabel
-          title="Apstiprinātās stundas pa mēnešiem"
+          title="Stundas pa mēnešiem"
           data={monthlyHours}
           badge={
             bestMonthChart.value > 0 ? (
@@ -448,50 +450,15 @@ export default async function EmployeeDashboard() {
       <div className="flex flex-col gap-3">
         <div className={cn(METRIC_SURFACE, "flex-1 p-5")}>
           <div className={cn(APPLE_CARD_LABEL, TINT_TILE.neutral, QUIET_LABEL)}>
-            <BadgeCheck />
-            Darba sadalījums pēc lomas
-          </div>
-          <p className="mb-4 mt-2 text-[13px] text-muted-foreground">
-            Cik daudz no taviem apstiprinātajiem ierakstiem ietilpst tavā oficiālajā lomā.
-          </p>
-          {approvedEntries.length === 0 ? (
-            <p className="text-[14px] text-muted-foreground">Nav datu.</p>
-          ) : (
-            <div className="space-y-3">
-              {[
-                { label: "Ietilpst lomā", pct: inRolePct, count: roleCount.in_role, color: TINT_FILL.green },
-                { label: "Papildu ieguldījums", pct: extraPct, count: roleCount.extra, color: TINT_FILL.indigo },
-              ].map((row) => (
-                <div key={row.label} className="flex items-center gap-3">
-                  <div className="w-36 shrink-0 text-[14px]">{row.label}</div>
-                  <div className={cn("h-1.5 flex-1 overflow-hidden rounded-full", APPLE_FILL)}>
-                    <div className={cn("h-full rounded-full", row.color)} style={{ width: `${row.pct}%` }} />
-                  </div>
-                  <div className="w-16 shrink-0 text-right text-[13px] tabular-nums text-muted-foreground">
-                    {row.pct}% <span className="opacity-60">({row.count})</span>
-                  </div>
-                </div>
-              ))}
-              {duties.length === 0 && (
-                <p className="pt-1 text-[13px] text-muted-foreground">
-                  Lai redzētu precīzu sadalījumu, lūdz vadītāju piešķirt tev lomu.
-                </p>
-              )}
-            </div>
-          )}
-        </div>
-
-        <div className={cn(METRIC_SURFACE, "flex-1 p-5")}>
-          <div className={cn(APPLE_CARD_LABEL, TINT_TILE.neutral, QUIET_LABEL)}>
             <CalendarDays />
             Aktīvākā nedēļas diena
           </div>
           <p className="mb-4 mt-2 text-[13px] text-muted-foreground">
-            {approvedEntries.length > 0
+            {periodApproved.length > 0
               ? `Visvairāk strādā ${["pirmdienās", "otrdienās", "trešdienās", "ceturtdienās", "piektdienās", "sestdienās", "svētdienās"][peakDow]}.`
               : "Nav datu."}
           </p>
-          {approvedEntries.length > 0 && (
+          {periodApproved.length > 0 && (
             <div className="flex h-16 items-end gap-1.5">
               {dowMinutes.map((mins, i) => {
                 const pct = Math.max((mins / maxDow) * 100, mins > 0 ? 4 : 0);
@@ -658,8 +625,8 @@ export default async function EmployeeDashboard() {
     {
       key: "summary",
       label: "Kopsavilkums",
-      count: 9,
-      keywords: "Šodien Gaida izskatīšanu Apstiprināti stundas Atpakaļ Noraidīti Neredzamais ieguldījums Nedēļu sērija Dziļā darba bloki Labākais mēnesis",
+      count: 7,
+      keywords: "Šodien Ieraksti Stundas Neredzamais ieguldījums Nedēļu sērija Dziļā darba bloki Labākais mēnesis",
       content: summaryContent,
     },
     {
@@ -672,8 +639,8 @@ export default async function EmployeeDashboard() {
     {
       key: "focus",
       label: "Fokuss",
-      count: 3,
-      keywords: "Kontekstu maiņa Darba sadalījums pēc lomas Aktīvākā nedēļas diena",
+      count: 2,
+      keywords: "Kontekstu maiņa Aktīvākā nedēļas diena",
       content: focusContent,
     },
     ...(clientsContent
@@ -700,6 +667,9 @@ export default async function EmployeeDashboard() {
   return (
     <>
       <h1 className="sr-only">Mans darba pārskats</h1>
+      <TopBarSlot>
+        <PeriodTabs current={range.key} apple />
+      </TopBarSlot>
 
 
       <OverviewSections quiet sections={sections} />

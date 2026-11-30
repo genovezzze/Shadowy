@@ -7,7 +7,6 @@ import { PendingEntriesList } from "@/components/entries/pending-entries-list";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Button } from "@/components/ui/button";
 import { FileText, Download } from "lucide-react";
-import { resolveWorkType } from "@/lib/work-type";
 import { SMART_LOG_CATEGORIES } from "@/lib/smart-log";
 import {
   buildEntryWhere,
@@ -83,11 +82,6 @@ export default async function ManagerEntriesPage({
     .map(([value, label]) => ({ value, label }))
     .sort((a, b) => a.label.localeCompare(b.label));
 
-  function getWorkType(entry: typeof pending[number]) {
-    const duties = entry.employee.workRole?.duties.map((d: { text: string }) => d.text) ?? [];
-    return resolveWorkType(entry.isOutsideRole, entry.category, entry.title, duties);
-  }
-
   return (
     <>
       <PageHeader
@@ -126,7 +120,6 @@ export default async function ManagerEntriesPage({
             durationMinutes: e.durationMinutes,
             status: e.status,
             employeeName: e.employee.name,
-            workType: getWorkType(e),
             helpedColleague: e.helpedColleague,
             helpedName: e.helpedUser?.name ?? null,
           }))}
@@ -158,7 +151,6 @@ export default async function ManagerEntriesPage({
                   status={e.status}
                   employeeName={e.employee.name}
                   managerComment={e.managerComment}
-                  workType={getWorkType(e)}
                   helpedColleague={e.helpedColleague}
                   helpedName={e.helpedUser?.name}
                 />

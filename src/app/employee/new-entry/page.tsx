@@ -91,7 +91,7 @@ export default async function NewEntryPage({
       <div className="mb-3 [@media(min-height:1000px)]:mb-5">
         <h1 className="font-display text-[22px] font-medium leading-tight [@media(min-height:1000px)]:text-[26px]">Jauns darba ieraksts</h1>
         <p className="mt-0.5 text-[13px] text-muted-foreground">
-          Aprakstiet īsi un godīgi paveikto. Šis ieraksts tiks nosūtīts jūsu vadītājam izskatīšanai.
+          Aprakstiet īsi un godīgi paveikto. Ieraksts uzreiz būs redzams jūsu vadītājam.
         </p>
       </div>
 
