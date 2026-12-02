@@ -554,7 +554,10 @@
       $("ocrText").textContent = t1 + "\n----\n" + t2;
       // Several tapes in one frame give mixed numbers: each tape starts with
       // the company header, so two headers mean "frame one tape".
-      var heads = Math.max((norm(t1).match(/SANDR/g) || []).length, (norm(t2).match(/SANDR/g) || []).length);
+      // The header word is the firm's name from the settings (first 5 letters).
+      var firm = norm(String((window.__kases && window.__kases.st().s.partner) || "")).replace(/[^A-Z]/g, "").slice(0, 5);
+      var count = function (t) { return firm.length >= 3 ? norm(t).split(firm).length - 1 : 0; };
+      var heads = Math.max(count(t1), count(t2));
       if (heads >= 2) {
         status("Rāmī ir vairākas lentes. Apvelc rāmi ap vienu lenti un spied «Nolasīt» vēlreiz.", "st-bad");
         return;
