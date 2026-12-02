@@ -11,6 +11,8 @@ interface AppShellProps {
   unreadNotificationCount?: number;
   /** Show the "Komandas vadība" module in the menu. */
   teamTasksEnabled?: boolean;
+  /** Show the "Kases pārskati -> Jumis" tool (pilot users only). */
+  kasesToolEnabled?: boolean;
   children: ReactNode;
 }
 

@@ -7,6 +7,7 @@ import { getUnreadNotificationCount } from "@/lib/notifications";
 import { getUnreadAnnouncementForUser } from "@/lib/announcements";
 import { AnnouncementModal } from "@/components/employee/announcement-modal";
 import { NewDesignScope } from "@/components/layout/new-design-scope";
+import { canUseKasesTool } from "@/lib/tool-access";
 
 export default async function EmployeeLayout({
   children,
@@ -30,6 +31,7 @@ export default async function EmployeeLayout({
       trialDaysLeft={getTrialDaysLeft(org?.trialEndsAt)}
       unreadNotificationCount={unreadNotificationCount}
       teamTasksEnabled={org?.teamTasksEnabled ?? false}
+      kasesToolEnabled={canUseKasesTool(session.email)}
     >
       <NewDesignScope>
         <AnnouncementModal announcement={unreadAnnouncement} />

@@ -30,6 +30,7 @@ import {
   ListChecks,
   Lock,
   CalendarOff,
+  Receipt,
 } from "lucide-react";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { NotificationBell } from "./notification-bell";
@@ -60,6 +61,8 @@ type NavItem = {
   motion: NavMotion;
   /** Shown muted and not clickable: the section is still being built. */
   soon?: boolean;
+  /** A standalone page outside the app shell (e.g. a tool): opens in a new tab. */
+  newTab?: boolean;
 };
 
 function ShadowyNavIcon({ className, ...props }: HTMLAttributes<HTMLSpanElement>) {
@@ -213,6 +216,7 @@ function NavLink({
     <Link
       href={item.href}
       onClick={onClose}
+      {...(item.newTab ? { target: "_blank", rel: "noopener", prefetch: false } : {})}
       onMouseEnter={scheduleIconAnimation}
       onMouseLeave={cancelScheduledAnimation}
       title={rail && !showLabel ? item.label : undefined}
@@ -254,6 +258,8 @@ function NavLink({
 // "Komandas vadība": a working link for organisations the module is switched
 // on for; everyone else sees it muted as "being built".
 const TEAM_TASKS_NAV: NavItem = { href: "/manager/uzdevumi", label: "Komandas vadība", icon: ListChecks, motion: "document" };
+// The cash report tool, for its pilot users only (see lib/tool-access).
+const KASES_TOOL_NAV: NavItem = { href: "/riki/kases", label: "Kases pārskati → Jumis", icon: Receipt, motion: "document", newTab: true };
 const MY_TASKS_NAV: NavItem = { href: "/employee/uzdevumi", label: "Mani uzdevumi", icon: ListChecks, motion: "document" };
 const TEAM_ABSENCE_NAV: NavItem = { href: "/manager/prombutne", label: "Prombūtne", icon: CalendarOff, motion: "absence" };
 const MY_ABSENCE_NAV: NavItem = { href: "/employee/prombutne", label: "Prombūtne", icon: CalendarOff, motion: "absence" };
@@ -333,6 +339,7 @@ interface SidebarProps {
   pendingCount?: number;
   unreadNotificationCount?: number;
   teamTasksEnabled?: boolean;
+  kasesToolEnabled?: boolean;
   onClose?: () => void;
   /** Desktop icon rail: labels hidden, expands with the toggle. */
   collapsed?: boolean;
@@ -348,6 +355,7 @@ export function Sidebar({
   pendingCount,
   unreadNotificationCount,
   teamTasksEnabled = false,
+  kasesToolEnabled = false,
   onClose,
   collapsed = false,
   peeking = false,
@@ -355,7 +363,12 @@ export function Sidebar({
 }: SidebarProps) {
   const pathname = usePathname();
   const isAdmin = role === "ADMIN";
-  const mainItems = withTeamTasks(isAdmin ? ADMIN_ONLY_NAV : navFor(role), role, teamTasksEnabled);
+  const baseItems = withTeamTasks(isAdmin ? ADMIN_ONLY_NAV : navFor(role), role, teamTasksEnabled);
+  // The tool goes right before the profile.
+  const profileAt = baseItems.findIndex((i) => i.href === "/employee/profile");
+  const mainItems = kasesToolEnabled && role === "EMPLOYEE" && profileAt >= 0
+    ? [...baseItems.slice(0, profileAt), KASES_TOOL_NAV, ...baseItems.slice(profileAt)]
+    : baseItems;
   const managerItems = isAdmin ? ADMIN_MANAGER_NAV : [];
   const [unreadNotifications, setUnreadNotifications] = useState(unreadNotificationCount ?? 0);
   const rail = collapsed;

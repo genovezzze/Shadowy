@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shadowy - Kases pārskati → Jumis</title>
+<style>__FONTS__</style>
+<style>
+  :root { --ink:#111214; --body:#33363a; --muted:#5f6368; --faint:#9aa0a6; --line:#e6e7ea; --paper:#f6f6f4; --chip:#ececea;
+    --green:#1a7f45; --green-soft:#e7f3ec; --orange:#b45a08; --orange-soft:#fbf0e4; --red:#c0302a; --red-soft:#fbeae9; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:#fff; color:var(--ink); font-family:"Poppins",system-ui,sans-serif; font-size:14px; line-height:1.6; -webkit-font-smoothing:antialiased; }
+  .wrap { max-width:1240px; margin:0 auto; padding:0 16px 96px; }
+  header.brand { position:sticky; top:0; z-index:5; background:rgba(255,255,255,.9); backdrop-filter:blur(10px); border-bottom:1px solid var(--line); }
+  header.brand .in { max-width:1240px; margin:0 auto; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; }
+  .logo { display:flex; align-items:center; gap:9px; font-size:19px; letter-spacing:-.02em; }
+  .logo img { width:24px; height:24px; filter:invert(1); }
+  .hdr-tag { font-size:12px; color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:4px 12px; }
+  .hero { padding:48px 0 6px; }
+  .eyebrow, h2[data-eyebrow]::before { display:block; width:max-content; font-size:11px; font-weight:500; background:var(--chip); border-radius:999px; padding:2px 11px; margin-bottom:12px; }
+  h2[data-eyebrow]::before { content:attr(data-eyebrow); }
+  h1 { font-weight:300; font-size:42px; line-height:1.08; letter-spacing:-.03em; margin:0 0 14px; }
+  h2 { font-weight:300; font-size:27px; letter-spacing:-.025em; margin:52px 0 8px; }
+  h3 { font-weight:500; font-size:14px; margin:0 0 8px; }
+  p { margin:0 0 10px; color:var(--body); } .muted{color:var(--muted)} .small{font-size:12.5px}
+  .lead { font-size:16.5px; max-width:820px; }
+  .dark { background:var(--ink); color:#d9dbe0; border-radius:14px; padding:14px 18px; font-size:13.5px; margin-top:18px; }
+  .dark b { color:#fff; font-weight:500; }
+  .card { background:var(--paper); border-radius:16px; padding:18px 20px; margin:14px 0; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; } @media (max-width:860px){ .grid2{grid-template-columns:1fr} h1{font-size:30px} }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end; }
+  label.f { display:flex; flex-direction:column; gap:3px; font-size:11.5px; font-weight:500; color:var(--muted); }
+  input, select { font:inherit; font-size:13px; color:var(--ink); background:#fff; border:1px solid var(--line); border-radius:8px; padding:5px 7px; min-width:0; outline:none; }
+  input:focus, select:focus { border-color:var(--ink); }
+  input.num { text-align:right; font-variant-numeric:tabular-nums; width:88px; }
+  input.bad { border-color:var(--red); background:var(--red-soft); }
+  .btn { font:inherit; font-size:13px; font-weight:500; border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:999px; padding:7px 15px; cursor:pointer; }
+  .btn:hover { background:var(--paper); } .btn.pri { background:var(--ink); color:#fff; border-color:var(--ink); } .btn.pri:disabled { opacity:.35; cursor:default; }
+  .btn.sm { padding:3px 10px; font-size:12px; }
+  .tbl { overflow-x:auto; background:#fff; border:1px solid var(--line); border-radius:12px; }
+  table { border-collapse:collapse; font-size:12.5px; width:100%; }
+  th, td { padding:6px 6px; border-bottom:1px solid var(--line); text-align:left; vertical-align:middle; white-space:nowrap; }
+  th { color:var(--muted); font-weight:500; font-size:11px; }
+  td.n { text-align:right; font-variant-numeric:tabular-nums; }
+  .st-ok { color:var(--green); font-weight:600; } .st-bad { color:var(--red); font-weight:600; } .st-warn { color:var(--orange); font-weight:600; }
+  .gap td { background:var(--orange-soft); }
+  .msg { border-radius:10px; padding:9px 13px; font-size:12.5px; margin:8px 0 0; }
+  .msg.warn { background:var(--orange-soft); color:var(--orange); } .msg.err { background:var(--red-soft); color:var(--red); } .msg.ok { background:var(--green-soft); color:var(--green); }
+  .drop { border:1.5px dashed #c9cbd0; border-radius:14px; padding:16px; text-align:center; background:#fff; cursor:pointer; }
+  .drop:hover, .drop.over { border-color:var(--ink); }
+  input[type=file] { display:none; }
+  footer.end { margin-top:60px; padding-top:18px; border-top:1px solid var(--line); display:flex; justify-content:space-between; color:var(--muted); font-size:12.5px; gap:10px; flex-wrap:wrap; }
+</style>
+</head>
+<body>
+<header class="brand"><div class="in"><div class="logo"><img src="__LOGO__" alt="">Shadowy</div><span class="hdr-tag">Prototips · Kases pārskati → Jumis</span></div></header>
+<div class="wrap">
+  <div class="hero">
+    <span class="eyebrow">Prototips</span>
+    <h1>Kases pārskati → Jumis</h1>
+    <p class="lead">Nolasi kases Z/X pārskatus no foto vai ievadi skaitļus un lejupielādē failu Jumis. Rīks pārbauda summas un GT, atrod trūkstošos pārskatus un izveido vienu XML failu ar visiem kases ieņēmumu orderiem importam Jumis.</p>
+    <div class="dark">__BANNER__</div>
+  </div>
+
+  <h2 data-eyebrow="1. solis">Pārskati</h2>
+  <p class="small muted">Viena rinda = viens Z/X pārskats. Summa = ar PVN + depozīts − negatīvie. Skaidrā nauda + kartes jābūt = summai. Ievadi «Ar PVN», «Bez PVN» un «PVN» pēc lentes.</p>
+  <div class="card" id="ocrCard">
+    <b style="font-weight:500">Nolasīt no foto</b>
+    <p class="small muted" style="margin:6px 0 10px">__OCR_HINT__</p>
+    <div class="row"><button class="btn" id="ocrPick">Izvēlēties foto vai PDF</button><input type="file" id="ocrFile" accept="image/*,application/pdf,.pdf" multiple hidden><span class="small" id="ocrMsg"></span></div>
+    <div id="ocrStage" hidden style="margin-top:12px">
+      <div class="small muted" id="ocrFileInfo" style="margin-bottom:6px"></div>
+      <div style="display:inline-block;max-width:100%;border-radius:10px;background:#fff;border:1px solid var(--line);overflow:hidden"><canvas id="ocrCanvas" style="display:block;max-width:100%;cursor:crosshair;touch-action:none"></canvas></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="ocrRead">Nolasīt atzīmēto</button><button class="btn" id="ocrNext" hidden>Nākamais foto</button><button class="btn" id="ocrClear" hidden>Notīrīt rāmjus</button><span class="small" id="ocrMsg2" style="flex:1;min-width:240px"></span></div>
+      <details style="margin-top:8px"><summary class="small muted" style="cursor:pointer">Nolasītais teksts</summary><pre id="ocrText" class="small" style="white-space:pre-wrap;max-height:260px;overflow:auto"></pre></details>
+    </div>
+  </div>
+  <details class="card" id="pasteCard">
+    <summary style="cursor:pointer;font-weight:500">Ielīmēt pārskatus (no Excel vai no Claude)</summary>
+    <p class="small muted" style="margin:10px 0 6px">Katra rinda: kase; datums; nr.; ar PVN; bez PVN; PVN; depozīts; negatīvie; sk. nauda; kartes; GT. Atdalītājs ; vai tabulācija. Datums 01.09.2026 vai 2026-09-01. Tukšs = nav.</p>
+    <textarea id="pasteBox" rows="6" style="width:100%;font:13px Consolas,monospace;border:1px solid var(--line);border-radius:10px;padding:8px" placeholder="Kase 1; 01.09.2026; 100; 121.00; 100.00; 21.00; ; ; 21.00; 100.00; 50000.00"></textarea>
+    <div class="row" style="margin-top:8px"><button class="btn pri" id="pasteBtn">Pievienot</button><span class="small" id="pasteMsg"></span></div>
+  </details>
+  <div class="row" style="margin-bottom:10px">
+    <button class="btn" id="addBull">+ pārskats</button>
+    <button class="btn" id="sortRows">Kārtot pēc kases un datuma</button>
+    <button class="btn" id="clearRows">Notīrīt visu</button>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th></th><th>Kase</th><th>Datums</th><th>Pārsk. nr.</th><th>Ar PVN</th><th>Bez PVN</th><th>PVN</th><th>Depozīts</th><th>Negatīvie (ar PVN)</th><th>Sk. nauda</th><th>Kartes</th><th>GT (realizācijas)</th><th>Summa</th><th>Statuss</th><th></th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table></div>
+  <div id="checks"></div>
+
+  <h2 data-eyebrow="2. solis">Jumis fails</h2>
+  <div class="card">
+    <div class="row">
+      <label class="f">Pirmais dok. nr.<input data-s="firstNo" style="width:130px"></label>
+      <button class="btn pri" id="download">Lejupielādēt Jumis XML</button>
+      <span class="small muted" id="dlNote"></span>
+    </div>
+  </div>
+  <details class="card" style="margin-top:48px">
+    <summary style="cursor:pointer;font-weight:500">Iestatījumi (parasti jau iestatīti, mainīt nav vajadzības)</summary>
+    <div style="margin-top:14px">
+  <div class="grid2">
+    <div class="card" style="margin:0">
+      <h3>Uzņēmums un dokuments</h3>
+      <div class="row">
+        <label class="f">Uzņēmuma PVN nr.<input data-s="companyVat" style="width:140px"></label>
+        <label class="f">Partneris<input data-s="partner" style="width:170px"></label>
+        <label class="f">Dok. tips<input data-s="docType" style="width:160px"></label>
+        <label class="f">Dok. grupa<input data-s="docGroup" style="width:110px"></label>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <label class="f">Ieņēmumi<input data-s="accRevenue" style="width:70px"></label>
+        <label class="f">PVN<input data-s="accVat" style="width:70px"></label>
+        <label class="f">Depozīts<input data-s="accDeposit" style="width:70px"></label>
+        <label class="f">Skaidrā nauda →<input data-s="accCash" style="width:70px"></label>
+        <label class="f">Kartes →<input data-s="accCard" style="width:70px"></label>
+        <label class="f">PVN likme %<input data-s="vatRate" style="width:60px"></label>
+      </div>
+      <p class="small muted" style="margin:10px 0 0">Dok. tips un grupa jāraksta tieši tā, kā Jumis eksportē. Visdrošāk: ievelc blakus vienu kases orderi, eksportētu no Jumis, un rīks tos paņems pats.</p>
+    </div>
+    <div class="card" style="margin:0">
+      <h3>Kases</h3>
+      <div class="tbl"><table><thead><tr><th>Nosaukums</th><th>Konts</th><th>Norēķinu postenis (Jumis)</th><th>Pārskats</th></tr></thead><tbody id="regTbl"></tbody></table></div>
+      <div class="drop" id="dropLearn" style="margin-top:12px"><b style="font-weight:500">Iemācīties no Jumis eksporta (nav obligāti)</b><br><span class="small muted">Jumis: Finanšu dokumenti → atlasīt kases ieņēmumu orderus → Eksportēt → uz XML</span><div class="small" id="learnMsg"></div><input type="file" id="inLearn" accept=".xml"></div>
+    </div>
+  </div>
+
+    </div>
+  </details>
+  <footer class="end"><span>Shadowy · prototips</span><span>Izvade: Jumis TJ5.5.101 FinancialDoc · kases ieņēmumu orderis</span></footer>
+</div>
+<script>
+(function () {
+  "use strict";
+  var KEY = "shadowy-kases-jumis-v1";
+  // Generic defaults. A firm's own settings (company, registers, accounts,
+  // register hints) are not part of the code: Shadowy injects them as
+  // window.KASES_PRESET from its server settings, the offline build from a
+  // local file. Settings saved in this browser win over both.
+  var DEF = {
+    s: { companyVat: "", partner: "", docType: "Kases ieņ.ord.", docGroup: "",
+         accRevenue: "6110", accVat: "5721", accDeposit: "5211", accCash: "2610", accCard: "2313", vatRate: "21", firstNo: "" },
+    regs: [{ name: "Kase 1", acc: "", post: "", rep: "Z1", hint: "", layout: "" }],
+    rows: []
+  };
+  var PRESET = window.KASES_PRESET;
+  if (PRESET && typeof PRESET === "object") {
+    if (PRESET.s) Object.keys(PRESET.s).forEach(function (k) { DEF.s[k] = String(PRESET.s[k]); });
+    if (Array.isArray(PRESET.regs) && PRESET.regs.length) DEF.regs = PRESET.regs.map(function (g) { return Object.assign({ name: "", acc: "", post: "", rep: "", hint: "", layout: "" }, g); });
+  }
+  var st = load();
+  function $(id) { return document.getElementById(id); }
+  function load() {
+    try {
+      var x = JSON.parse(localStorage.getItem(KEY));
+      if (x && x.s) {
+        // Hints and tape layouts saved before they existed come from the defaults.
+        (x.regs || []).forEach(function (g) {
+          var d = DEF.regs.find(function (r) { return r.name === g.name; });
+          if (d && !g.hint) g.hint = d.hint;
+          if (d && !g.layout) g.layout = d.layout;
+        });
+        return x;
+      }
+    } catch (e) {}
+    return JSON.parse(JSON.stringify(DEF));
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
+  function num(v) { if (v == null || v === "") return NaN; return parseFloat(String(v).replace(/\s/g, "").replace(",", ".")); }
+  function nz(v) { var n = num(v); return isNaN(n) ? 0 : n; }
+  function r2(n) { return Math.round((n + (n >= 0 ? 1e-9 : -1e-9)) * 100) / 100; }
+  function fmt(n) { if (n == null || isNaN(n)) return ""; var p = Math.abs(n).toFixed(2).split("."); return (n < 0 ? "-" : "") + p[0].replace(/\B(?=(\d{3})+(?!\d))/g, " ") + "," + p[1]; }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function rate() { return nz(st.s.vatRate) || 21; }
+
+  // ---- derived numbers for one report ----
+  function calc(r) {
+    var gross = num(r.gross), net = num(r.net), vat = num(r.vat);
+    var neg = nz(r.neg), negNet = r2(neg / (1 + rate() / 100)), negVat = r2(neg - negNet);
+    var unreadAmounts = (r.unreadAmounts || []).filter(function (f) { return isNaN(num(r[f])); });
+    var total = unreadAmounts.length ? NaN : r2(gross + nz(r.dep) - neg);
+    var issues = [];
+    if (!r.date) issues.push("nav datuma");
+    if (isNaN(gross)) issues.push("nav «Ar PVN»");
+    if (isNaN(net)) issues.push("nav «Bez PVN»");
+    if (isNaN(vat)) issues.push("nav «PVN»");
+    if (r.no === "GT" && r.note === "Trūkstošie pārskati pēc GT") issues.push("aizstāj GT starpību ar pārskatiem no lentēm");
+    var labels = { dep: "depozītu", neg: "negatīvos darījumus" };
+    unreadAmounts.forEach(function (f) {
+      issues.push("pārbaudi " + labels[f] + " pēc foto un ievadi summu vai 0");
+    });
+    if (!isNaN(gross) && !isNaN(net) && !isNaN(vat) && Math.abs(r2(net + vat) - gross) > 0.011) issues.push("bez PVN + PVN ≠ ar PVN");
+    var paid = r2(nz(r.cash) + nz(r.card));
+    if (r.ocr && (isNaN(num(r.cash)) || isNaN(num(r.card)))) issues.push("ievadi sk. naudu un kartes pēc foto (0, ja nav)");
+    else if (r.cash === "" && r.card === "") issues.push("nav maksājumu (sk. nauda / kartes)");
+    else if (Math.abs(paid - total) > 0.011) issues.push("sk. nauda + kartes " + fmt(paid) + " ≠ summa " + fmt(total));
+    return { gross: gross, net: net, vat: vat, neg: neg, negNet: negNet, negVat: negVat, total: total, issues: issues };
+  }
+
+  // ---- GT continuity per register ----
+  function gtChecks() {
+    var out = [];
+    st.regs.forEach(function (reg, ri) {
+      var list = st.rows.map(function (r, i) { return { r: r, i: i }; })
+        .filter(function (x) { return +x.r.reg === ri && !isNaN(num(x.r.gt)) && x.r.date; })
+        .sort(function (a, b) { return a.r.date.localeCompare(b.r.date) || nz(a.r.gt) - nz(b.r.gt); });
+      for (var k = 1; k < list.length; k++) {
+        var prev = list[k - 1].r, cur = list[k].r, c = calc(cur);
+        // GT counts gross realization (with VAT, incl. non-taxed deposit), before negative transactions.
+        if (isNaN(c.gross) || ((cur.unreadAmounts || []).indexOf("dep") >= 0 && isNaN(num(cur.dep)))) continue;
+        var expected = r2(c.gross + nz(cur.dep));
+        var diff = r2(num(cur.gt) - num(prev.gt));
+        var gap = r2(diff - expected);
+        if (Math.abs(gap) > 0.011) out.push({ reg: ri, from: prev, to: cur, gap: gap, idx: list[k].i });
+      }
+    });
+    return out;
+  }
+
+  // ---- render ----
+  function renderSettings() {
+    document.querySelectorAll("[data-s]").forEach(function (inp) {
+      inp.value = st.s[inp.dataset.s] || "";
+      inp.oninput = function () { st.s[inp.dataset.s] = inp.value.trim(); save(); renderRows(); };
+    });
+    $("regTbl").innerHTML = st.regs.map(function (g, i) {
+      return '<tr><td><input data-r="' + i + '" data-f="name" value="' + esc(g.name) + '" style="width:110px"></td><td><input data-r="' + i + '" data-f="acc" value="' + esc(g.acc) + '" style="width:64px"></td><td><input data-r="' + i + '" data-f="post" value="' + esc(g.post) + '" style="width:190px"></td><td><input data-r="' + i + '" data-f="rep" value="' + esc(g.rep) + '" style="width:50px"></td></tr>';
+    }).join("");
+    $("regTbl").querySelectorAll("input").forEach(function (inp) { inp.oninput = function () { st.regs[+inp.dataset.r][inp.dataset.f] = inp.value.trim(); save(); renderRows(); }; });
+  }
+
+  var FIELDS = ["gross", "net", "vat", "dep", "neg", "cash", "card", "gt"];
+  function renderRows() {
+    var gaps = gtChecks();
+    var html = "";
+    st.rows.forEach(function (r, i) {
+      var c = calc(r);
+      var gap = gaps.find(function (g) { return g.idx === i; });
+      html += "<tr" + (gap ? ' class="gap"' : "") + "><td class=\"small muted\">" + (i + 1) + "</td>" +
+        '<td><select data-i="' + i + '" data-f="reg">' + st.regs.map(function (g, gi) { return '<option value="' + gi + '"' + (+r.reg === gi ? " selected" : "") + ">" + esc(g.name) + "</option>"; }).join("") + "</select></td>" +
+        '<td><input type="date" data-i="' + i + '" data-f="date" value="' + esc(r.date) + '">' +
+          (r.altDate && r.altDate !== r.date ? '<button class="btn sm" data-alt="' + i + '" title="Otrs datums uz lentes (maiņas sākums vai izdruka)" style="display:block;margin-top:4px">↔ ' + esc(r.altDate.split("-").reverse().join(".")) + "</button>" : "") + "</td>" +
+        '<td><input data-i="' + i + '" data-f="no" value="' + esc(r.no) + '" style="width:70px"></td>' +
+        FIELDS.map(function (f) {
+          return '<td><input class="num' + (f === "gt" ? '" style="width:110px' : "") + '" data-i="' + i + '" data-f="' + f + '" value="' + esc(r[f]) + '"></td>';
+        }).join("") +
+        '<td class="n">' + fmt(c.total) + "</td>" +
+        "<td>" + (c.issues.length ? '<span class="st-bad" title="' + esc(c.issues.join("; ")) + '">✕ ' + esc(c.issues[0]) + "</span>" :
+          r.ocr ? '<span class="st-warn" title="' + esc(r.ocr) + '">! pārbaudi pēc foto</span> <button class="btn sm" data-okocr="' + i + '" title="' + esc(r.ocr) + '">Pareizi</button>' :
+          '<span class="st-ok">✓</span>') + "</td>" +
+        '<td><button class="btn sm" data-del="' + i + '">×</button></td></tr>';
+    });
+    $("rows").innerHTML = html || '<tr><td colspan="15" class="muted small">Vēl nav pārskatu. Nospied «+ pārskats».</td></tr>';
+    $("rows").querySelectorAll("[data-f]").forEach(function (inp) {
+      inp.onchange = function () {
+        st.rows[+inp.dataset.i][inp.dataset.f] = inp.value.trim(); save(); renderRows();
+      };
+    });
+    $("rows").querySelectorAll("[data-alt]").forEach(function (b) { b.onclick = function () { var r = st.rows[+b.dataset.alt], d = r.date; r.date = r.altDate; r.altDate = d; save(); renderRows(); }; });
+    $("rows").querySelectorAll("[data-okocr]").forEach(function (b) { b.onclick = function () { delete st.rows[+b.dataset.okocr].ocr; save(); renderRows(); }; });
+    $("rows").querySelectorAll("[data-del]").forEach(function (b) { b.onclick = function () { st.rows.splice(+b.dataset.del, 1); save(); renderRows(); }; });
+
+    var msgs = gaps.map(function (g) {
+      var reg = st.regs[g.reg];
+      return '<div class="msg ' + (g.gap > 0 ? "warn" : "err") + '">' + esc(reg.name) + ": starp " + esc(g.from.date) + " (GT " + fmt(num(g.from.gt)) + ") un " + esc(g.to.date) + " (GT " + fmt(num(g.to.gt)) + ") " +
+        (g.gap > 0 ? "GT starpība pārsniedz pārskata summu par <b>" + fmt(g.gap) + " EUR</b>. Pārbaudi, vai ir pievienoti visi pārskati." : "GT starpība mazāka par pārskata summu par " + fmt(-g.gap) + " EUR. Pārbaudi skaitļus.") + "</div>";
+    });
+    var bad = st.rows.filter(function (r) { return calc(r).issues.length || r.ocr; }).length;
+    if (st.rows.length && !bad && !gaps.length) msgs.push('<div class="msg ok">Visi pārskati sakrīt, GT bez pārtraukumiem.</div>');
+    $("checks").innerHTML = msgs.join("");
+    $("download").disabled = !st.rows.length || bad > 0;
+    $("dlNote").textContent = !st.rows.length ? "" : bad ? bad + " pārskatos ir kļūdas vai jāpārbauda pēc foto." : st.rows.length + " orderi, kopā " + fmt(st.rows.reduce(function (s, r) { return s + calc(r).total; }, 0)) + " EUR";
+  }
+
+  function newRow(reg) {
+    var last = st.rows.filter(function (r) { return +r.reg === reg; }).slice(-1)[0];
+    var d = last && last.date ? new Date(new Date(last.date).getTime() + 86400000).toISOString().slice(0, 10) : "";
+    return { reg: reg, date: d, no: "", gross: "", net: "", vat: "", dep: "", neg: "", cash: "", card: "", gt: "" };
+  }
+  $("addBull").onclick = function () { var last = st.rows.slice(-1)[0]; st.rows.push(newRow(last ? +last.reg : 0)); save(); renderRows(); };
+  $("pasteBtn").onclick = function () {
+    var added = 0, bad = [];
+    $("pasteBox").value.split(/\r?\n/).forEach(function (line, n) {
+      if (!line.trim()) return;
+      var c = line.split(/\t|;/).map(function (x) { return x.trim(); });
+      var reg = st.regs.findIndex(function (g) { return g.name.toLowerCase().replace(/[^a-zāčēģīķļņšūž]/g, "").indexOf(c[0].toLowerCase().replace(/[^a-zāčēģīķļņšūž]/g, "").slice(0, 4)) >= 0; });
+      var d = c[1] || "", m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(d);
+      if (m) d = m[3] + "-" + ("0" + m[2]).slice(-2) + "-" + ("0" + m[1]).slice(-2);
+      if (reg < 0 || !/^\d{4}-\d{2}-\d{2}$/.test(d)) { bad.push(n + 1); return; }
+      var v = function (i) { return (c[i] || "").replace(",", "."); };
+      st.rows.push({ reg: reg, date: d, no: c[2] || "", gross: v(3), net: v(4), vat: v(5), dep: v(6), neg: v(7), cash: v(8), card: v(9), gt: v(10) });
+      added++;
+    });
+    save(); renderRows();
+    $("pasteMsg").innerHTML = '<span class="st-ok">Pievienoti ' + added + "</span>" + (bad.length ? ' <span class="st-bad">· neizdevās rindas: ' + bad.join(", ") + "</span>" : "");
+    if (added && !bad.length) $("pasteBox").value = "";
+  };
+  $("sortRows").onclick = function () { st.rows.sort(function (a, b) { return a.reg - b.reg || (a.date || "").localeCompare(b.date || ""); }); save(); renderRows(); };
+  $("clearRows").onclick = function () { if (confirm("Dzēst visus ievadītos pārskatus?")) { st.rows = []; save(); renderRows(); } };
+
+  // ---- learn doc type/group/partner from a Jumis export ----
+  function learn(text) {
+    var x = new DOMParser().parseFromString(text, "application/xml");
+    var docs = Array.prototype.slice.call(x.getElementsByTagName("FinancialDoc"));
+    if (!docs.length) throw new Error("nav FinancialDoc");
+    var g = function (el, n) { var e = el.getElementsByTagName(n)[0]; return e ? e.textContent.trim() : ""; };
+    var hit = docs.find(function (d) { return /ie[nņ]/i.test(g(d, "DocTypeAbbreviation")) && /kas/i.test(g(d, "DocTypeAbbreviation")); }) ||
+              docs.find(function (d) { return Array.prototype.some.call(d.getElementsByTagName("LineCreditAccountCode"), function (e) { return e.textContent.trim() === st.s.accRevenue; }); });
+    if (!hit) throw new Error("neatradu kases ieņēmumu orderi");
+    st.s.docType = g(hit, "DocTypeAbbreviation") || st.s.docType;
+    st.s.docGroup = g(hit, "DocGroupAbbreviation") || st.s.docGroup;
+    st.s.partner = g(hit, "DocPartnerName") || st.s.partner;
+    st.s.companyVat = g(hit, "DocCompanyVatNo") || st.s.companyVat;
+    var no = g(hit, "DocNoSerial") + g(hit, "DocNo");
+    save();
+    return { type: st.s.docType, group: st.s.docGroup, no: no };
+  }
+  var dl = $("dropLearn"), il = $("inLearn");
+  dl.onclick = function () { il.click(); };
+  ["dragenter", "dragover"].forEach(function (e) { dl.addEventListener(e, function (ev) { ev.preventDefault(); dl.classList.add("over"); }); });
+  ["dragleave", "drop"].forEach(function (e) { dl.addEventListener(e, function (ev) { ev.preventDefault(); dl.classList.remove("over"); }); });
+  function onLearn(f) { var rd = new FileReader(); rd.onload = function () { try { var r = learn(String(rd.result)); $("learnMsg").innerHTML = '<span class="st-ok">✓ Dok. tips «' + esc(r.type) + "», grupa «" + esc(r.group) + "»</span>"; renderSettings(); renderRows(); } catch (e) { $("learnMsg").innerHTML = '<span class="st-bad">' + esc(e.message) + "</span>"; } }; rd.readAsText(f, "utf-8"); }
+  dl.addEventListener("drop", function (ev) { if (ev.dataTransfer.files[0]) onLearn(ev.dataTransfer.files[0]); });
+  il.onchange = function () { if (il.files[0]) onLearn(il.files[0]); il.value = ""; };
+
+  // ---- Jumis XML ----
+  function xe(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }).replace(/[^\x00-\x7f]/g, function (c) { return "&#" + c.codePointAt(0) + ";"; }); }
+  function a2(n) { return r2(n).toFixed(2); }
+  function nextNo(base, k) {
+    var m = /^(.*?)(\d+)$/.exec(base || "");
+    if (!m) return { serial: "", no: String(k + 1) };
+    var n = String(+m[2] + k); while (n.length < m[2].length) n = "0" + n;
+    return { serial: "", no: m[1] + n };
+  }
+  function buildXml() {
+    var s = st.s, out = [];
+    out.push('<?xml version="1.0" encoding="utf-8" ?>', "<dataroot>", '    <tjDocument Version="TJ5.5.101" />', '    <tjResponse Name="FinancialDoc" Operation="Read" Version="TJ5.5.101" Structure="Tree">', "        ");
+    var rows = st.rows.slice().sort(function (a, b) { return a.reg - b.reg || (a.date || "").localeCompare(b.date || ""); });
+    rows.forEach(function (r, k) {
+      var c = calc(r), reg = st.regs[+r.reg], nn = nextNo(s.firstNo, k), rt = String(rate());
+      var t = function (tag, v) { return "            <" + tag + ">" + xe(v) + "</" + tag + ">"; };
+      out.push("        <FinancialDoc>", t("DocNo", nn.no), t("DocNoSerial", nn.serial), t("DocDate", r.date), t("DocDisbursementTerm", r.date),
+        t("DocTypeAbbreviation", s.docType), t("DocGroupAbbreviation", s.docGroup), t("DocCurrency", "EUR"), t("DocAmount", a2(c.total)),
+        t("DocCompanyVatNoCountryCode", (s.companyVat || "LV").slice(0, 2)), t("DocCompanyVatNo", s.companyVat), t("DocPartnerName", s.partner),
+        t("DocDisbursementNoticeID", "0"),
+        t("DocComments", r.note || ("Dienas ieņēmumi " + (reg.rep ? reg.rep + ":" : "") + (r.no || ""))));
+      var lines = [
+        [reg.acc, s.accRevenue, c.net, rt, ""],
+        [reg.acc, s.accVat, c.vat, rt, ""],
+        [reg.acc, s.accDeposit, nz(r.dep), "", ""]
+      ];
+      if (c.neg) { lines.push([reg.acc, s.accRevenue, -c.negNet, rt, "negatīvs darījums"], [reg.acc, s.accVat, -c.negVat, rt, "negatīvs darījums"]); }
+      if (nz(r.cash)) lines.push([s.accCash, reg.acc, nz(r.cash), "", ""]);
+      if (nz(r.card)) lines.push([s.accCard, reg.acc, nz(r.card), "", ""]);
+      lines.forEach(function (l) {
+        if (!l[2] && l[4] === "" && l[1] === s.accDeposit) return;
+        var L = function (tag, v) { return "                <" + tag + ">" + xe(v) + "</" + tag + ">"; };
+        out.push("            <FinancialDocLine>", L("LineSupplementaryNoticeID", "1"), L("LineCurrency", "EUR"), L("LineAmount", a2(l[2])),
+          L("LineDebetAccountCode", l[0]), L("LineCreditAccountCode", l[1]), L("LineVatRate", l[3]), L("LineComments", l[4]), "            </FinancialDocLine>");
+      });
+      out.push("        </FinancialDoc>");
+    });
+    out.push("    </tjResponse>", "</dataroot>", "");
+    return out.join("\r\n");
+  }
+  $("download").onclick = function () {
+    var dates = st.rows.map(function (r) { return r.date; }).filter(Boolean).sort();
+    var dmy = function (iso) { return iso.split("-").reverse().join("."); };
+    var name = "kases_orderi_" + dmy(dates[0]) + "_" + dmy(dates[dates.length - 1]) + ".xml";
+    var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([buildXml()], { type: "application/xml" })); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove(); $("dlNote").textContent = "Lejupielādēts: " + name;
+  };
+  window.__kases = { buildXml: buildXml, st: function () { return st; }, calc: calc, gtChecks: gtChecks, set: function (rows) { st.rows = rows; save(); renderRows(); } };
+  renderSettings(); renderRows();
+})();
+</script>
+<script>window.KASES_MODE = "__MODE__";</script>
+__PDF_SCRIPTS__
+__OFFLINE_SCRIPTS__
+<script>__OCR_JS__</script>
+</body>
+</html>

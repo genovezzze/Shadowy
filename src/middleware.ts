@@ -24,6 +24,8 @@ const PROTECTED_PREFIXES = [
   "/api/clients",
   "/api/export",
   "/api/smart-log",
+  "/api/tools",
+  "/riki",
 ];
 
 const COOKIE_NAME = process.env.SESSION_COOKIE_NAME ?? "shadowy_session";

@@ -19,6 +19,7 @@ interface MobileShellProps {
   pendingCount?: number;
   unreadNotificationCount?: number;
   teamTasksEnabled?: boolean;
+  kasesToolEnabled?: boolean;
   children: React.ReactNode;
 }
 
@@ -30,6 +31,7 @@ export function MobileShell({
   pendingCount,
   unreadNotificationCount,
   teamTasksEnabled,
+  kasesToolEnabled,
   children,
 }: MobileShellProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -111,6 +113,7 @@ export function MobileShell({
           pendingCount={pendingCount}
           unreadNotificationCount={unreadNotificationCount}
           teamTasksEnabled={teamTasksEnabled}
+          kasesToolEnabled={kasesToolEnabled}
           onClose={() => setSidebarOpen(false)}
           // The mobile drawer always opens with labels.
           collapsed={collapsed && !sidebarOpen}
