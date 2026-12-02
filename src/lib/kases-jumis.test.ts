@@ -88,3 +88,29 @@ it("shows GT gaps without creating reports", async () => {
   expect(element("checks").innerHTML).not.toContain("<button");
   expect(tool.st().rows).toHaveLength(2);
 });
+
+it("writes cash orders the way Jumis exports them", async () => {
+  const { tool } = await readTwice([base, base]);
+  const st = tool.st() as unknown as { s: Record<string, string>; regs: Record<string, string>[]; rows: Row[] };
+  Object.assign(st.regs[0], { acc: "2611", post: "Kase: Kase A", rep: "X1" });
+  st.rows[0].no = "00100";
+  const xml = (tool as unknown as { buildXml: () => string }).buildXml();
+  expect(xml).toContain("<DocTypeAbbreviation>Ie&#326;&#275;m.ord.</DocTypeAbbreviation>");
+  expect(xml).toContain("<AccountingObjectName>Kase A</AccountingObjectName>");
+  expect(xml).toContain("<AccountingObjectAccountCode>2611</AccountingObjectAccountCode>");
+  expect(xml).toContain("X1:00100");
+  expect(xml).not.toContain("DocDisbursementTerm");
+  // Cash and card lines stay out of the document sum; revenue and VAT count.
+  const lines = xml.split("<FinancialDocLine>").slice(1).map((l) => ({
+    flag: /NoticeID>(\d)</.exec(l)![1], amount: /LineAmount>([^<]+)</.exec(l)![1], debet: /DebetAccountCode>([^<]*)</.exec(l)![1],
+  }));
+  expect(lines).toEqual([
+    { flag: "1", amount: "100.00", debet: "2611" },
+    { flag: "1", amount: "21.00", debet: "2611" },
+    { flag: "0", amount: "21.50", debet: "2610" },
+    { flag: "0", amount: "100.00", debet: "2313" },
+    { flag: "1", amount: "0.50", debet: "2611" },
+    { flag: "1", amount: "0.00", debet: "2611" },
+    { flag: "1", amount: "0.00", debet: "2611" },
+  ]);
+});

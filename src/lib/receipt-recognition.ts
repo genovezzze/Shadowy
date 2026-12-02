@@ -123,7 +123,7 @@ ${regs}
   lentes apakšā (piem. "07.09.2026 18:32" vai "2026-10-31 17:40  DOK.NR").
 - opened: maiņas sākuma datums formātā YYYY-MM-DD ("IESLĒGŠANA" vai pirmais
   datums sadaļā "INICIALIZĀCIJAS"). Ja tāda nav, null.
-- number: pārskata numurs (piem. "Z1:1907" -> "1907", "X-01453" -> "1453").
+- number: pārskata numurs (piem. "Z1:1907" -> "1907", "X-01453" -> "01453", vadošās nulles saglabā).
 - gross: realizācija ar PVN ar 21% likmi ("AR PVN KOPĀ" vai likmes A rindas "ar PVN").
   NAV kopsumma: "Reģistrēto darījumu kopsumma" / "Perioda darījumu kopsumma" /
   "Ieņēmumi" var ietvert arī depozītu (F likme). Ja ar PVN summa nav salasāma,

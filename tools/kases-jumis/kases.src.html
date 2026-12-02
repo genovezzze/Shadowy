@@ -142,7 +142,7 @@
   // window.KASES_PRESET from its server settings, the offline build from a
   // local file. Settings saved in this browser win over both.
   var DEF = {
-    s: { companyVat: "", partner: "", docType: "Kases ieņ.ord.", docGroup: "",
+    s: { companyVat: "", partner: "", docType: "Ieņēm.ord.", docGroup: "",
          accRevenue: "6110", accVat: "5721", accDeposit: "5211", accCash: "2610", accCard: "2313", vatRate: "21", firstNo: "" },
     regs: [{ name: "Kase 1", acc: "", post: "", rep: "Z1", hint: "", layout: "" }],
     rows: []
@@ -150,6 +150,7 @@
   var PRESET = window.KASES_PRESET;
   if (PRESET && typeof PRESET === "object") {
     if (PRESET.s) Object.keys(PRESET.s).forEach(function (k) { DEF.s[k] = String(PRESET.s[k]); });
+    if (DEF.s.docType === "Kases ieņ.ord.") DEF.s.docType = "Ieņēm.ord.";
     if (Array.isArray(PRESET.regs) && PRESET.regs.length) DEF.regs = PRESET.regs.map(function (g) { return Object.assign({ name: "", acc: "", post: "", rep: "", hint: "", layout: "" }, g); });
   }
   var st = load();
@@ -158,6 +159,8 @@
     try {
       var x = JSON.parse(localStorage.getItem(KEY));
       if (x && x.s) {
+        // "Kases ieņ.ord." was a guess; Jumis does not know it and makes a "Čeks".
+        if (x.s.docType === "Kases ieņ.ord.") x.s.docType = DEF.s.docType;
         // Hints and tape layouts saved before they existed come from the defaults.
         (x.regs || []).forEach(function (g) {
           var d = DEF.regs.find(function (r) { return r.name === g.name; });
@@ -308,14 +311,20 @@
     var docs = Array.prototype.slice.call(x.getElementsByTagName("FinancialDoc"));
     if (!docs.length) throw new Error("nav FinancialDoc");
     var g = function (el, n) { var e = el.getElementsByTagName(n)[0]; return e ? e.textContent.trim() : ""; };
-    var hit = docs.find(function (d) { return /ie[nņ]/i.test(g(d, "DocTypeAbbreviation")) && /kas/i.test(g(d, "DocTypeAbbreviation")); }) ||
-              docs.find(function (d) { return Array.prototype.some.call(d.getElementsByTagName("LineCreditAccountCode"), function (e) { return e.textContent.trim() === st.s.accRevenue; }); });
+    var credits = function (d) { return Array.prototype.some.call(d.getElementsByTagName("LineCreditAccountCode"), function (e) { return e.textContent.trim() === st.s.accRevenue; }); };
+    var orders = docs.filter(function (d) { return credits(d) && g(d, "AccountingObjectName"); });
+    var hit = orders.find(function (d) { return /ord/i.test(g(d, "DocTypeAbbreviation")); }) || orders[0] || docs.find(credits);
     if (!hit) throw new Error("neatradu kases ieņēmumu orderi");
     st.s.docType = g(hit, "DocTypeAbbreviation") || st.s.docType;
     st.s.docGroup = g(hit, "DocGroupAbbreviation") || st.s.docGroup;
     st.s.partner = g(hit, "DocPartnerName") || st.s.partner;
     st.s.companyVat = g(hit, "DocCompanyVatNo") || st.s.companyVat;
     var no = g(hit, "DocNoSerial") + g(hit, "DocNo");
+    // Each register's "norēķinu postenis" by its account.
+    orders.forEach(function (d) {
+      var acc = g(d, "AccountingObjectAccountCode"), reg = st.regs.find(function (r) { return r.acc === acc; });
+      if (reg) reg.post = g(d, "AccountingObjectName");
+    });
     save();
     return { type: st.s.docType, group: st.s.docGroup, no: no };
   }
@@ -343,24 +352,29 @@
     rows.forEach(function (r, k) {
       var c = calc(r), reg = st.regs[+r.reg], nn = nextNo(s.firstNo, k), rt = String(rate());
       var t = function (tag, v) { return "            <" + tag + ">" + xe(v) + "</" + tag + ">"; };
-      out.push("        <FinancialDoc>", t("DocNo", nn.no), t("DocNoSerial", nn.serial), t("DocDate", r.date), t("DocDisbursementTerm", r.date),
+      out.push("        <FinancialDoc>", t("DocNo", nn.no), t("DocNoSerial", nn.serial), t("DocDate", r.date),
         t("DocTypeAbbreviation", s.docType), t("DocGroupAbbreviation", s.docGroup), t("DocCurrency", "EUR"), t("DocAmount", a2(c.total)),
         t("DocCompanyVatNoCountryCode", (s.companyVat || "LV").slice(0, 2)), t("DocCompanyVatNo", s.companyVat), t("DocPartnerName", s.partner),
         t("DocDisbursementNoticeID", "0"),
         t("DocComments", r.note || ("Dienas ieņēmumi " + (reg.rep ? reg.rep + ":" : "") + (r.no || ""))));
+      // "Norēķinu postenis": the register's cash account in Jumis.
+      var post = String(reg.post || "").replace(/^\s*Kase:\s*/i, "").trim();
+      if (post) out.push(t("AccountingObjectName", post), t("AccountingObjectAccountCode", reg.acc), t("AccountingObjectCurrency", "EUR"));
+      // Same lines as the bookkeeper's own orders (zero lines included); cash and
+      // card are moves between accounts, so they stay out of the document sum.
       var lines = [
-        [reg.acc, s.accRevenue, c.net, rt, ""],
-        [reg.acc, s.accVat, c.vat, rt, ""],
-        [reg.acc, s.accDeposit, nz(r.dep), "", ""]
+        [reg.acc, s.accRevenue, c.net, rt, "", 1],
+        [reg.acc, s.accVat, c.vat, rt, "", 1],
+        [s.accCash, reg.acc, nz(r.cash), "", "", 0],
+        [s.accCard, reg.acc, nz(r.card), "", "", 0],
+        [reg.acc, s.accDeposit, nz(r.dep), "", "", 1],
+        [reg.acc, s.accRevenue, -c.negNet, rt, "negatīvs darījums", 1],
+        [reg.acc, s.accVat, -c.negVat, rt, "", 1]
       ];
-      if (c.neg) { lines.push([reg.acc, s.accRevenue, -c.negNet, rt, "negatīvs darījums"], [reg.acc, s.accVat, -c.negVat, rt, "negatīvs darījums"]); }
-      if (nz(r.cash)) lines.push([s.accCash, reg.acc, nz(r.cash), "", ""]);
-      if (nz(r.card)) lines.push([s.accCard, reg.acc, nz(r.card), "", ""]);
       lines.forEach(function (l) {
-        if (!l[2] && l[4] === "" && l[1] === s.accDeposit) return;
-        var L = function (tag, v) { return "                <" + tag + ">" + xe(v) + "</" + tag + ">"; };
-        out.push("            <FinancialDocLine>", L("LineSupplementaryNoticeID", "1"), L("LineCurrency", "EUR"), L("LineAmount", a2(l[2])),
-          L("LineDebetAccountCode", l[0]), L("LineCreditAccountCode", l[1]), L("LineVatRate", l[3]), L("LineComments", l[4]), "            </FinancialDocLine>");
+        var L = function (tag, v) { return v === "" ? [] : ["                <" + tag + ">" + xe(v) + "</" + tag + ">"]; };
+        out.push.apply(out, ["            <FinancialDocLine>"].concat(L("LineSupplementaryNoticeID", String(l[5])), L("LineCurrency", "EUR"), L("LineAmount", a2(l[2] || 0)),
+          L("LineDebetAccountCode", l[0]), L("LineCreditAccountCode", l[1]), L("LineVatRate", l[3]), L("LineComments", l[4]), ["            </FinancialDocLine>"]));
       });
       out.push("        </FinancialDoc>");
     });
